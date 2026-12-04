@@ -1,3 +1,6 @@
+from collections import Counter
+
+
 def find_dist_from(index: int, char: str) -> tuple[int, int]:
     points = "roygbv"
     start = index
@@ -16,11 +19,36 @@ def solve_1(program: str) -> int:
     return td
 
 
+def solve_2(program: str) -> int:
+    points = "roygbv"
+    dists = {
+        p: sorted(
+            points,
+            key=lambda pp: (
+                points.index(pp) - points.index(p) % len(points) or len(points)
+            ),
+            reverse=True,
+        )
+        for p in points
+    }
+    counts = Counter(program)
+    curr = "r"
+    sorted_program = []
+    while any(counts.values()):
+        for choice in dists[curr]:
+            if counts[choice] > 0:
+                sorted_program.append(counts[choice] * choice)
+                counts[choice] = 0
+                curr = choice
+                break
+    return solve_1("".join(sorted_program))
+
+
 def main():
     with open("input.txt", "r") as f:
         lines = [line.strip() for line in f.readlines()]
     for line in lines:
-        print(solve_1(line))
+        print(solve_2(line))
 
 
 if __name__ == "__main__":
