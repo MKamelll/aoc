@@ -2,6 +2,7 @@ package aoc26.day5;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -125,8 +126,32 @@ public class Main {
         return results.stream().mapToInt(Integer::intValue).sum();
     }
 
+    public static Integer solve_2(ArrayList<String> lines) {
+        var line = lines.get(0);
+        var instructions = get_instructions(line);
+        var visited = new HashSet<Integer>();
+        var queue = new ArrayDeque<Integer>();
+        var maxDisplay = 9999;
+
+        visited.add(0);
+        queue.add(0);
+
+        while (!queue.isEmpty()) {
+            var curr = queue.poll();
+
+            for (var instruction : instructions) {
+                var next = apply_program(curr, new ArrayList<>(List.of(instruction)));
+                if (next >= 0 && next <= maxDisplay && visited.add(next)) {
+                    queue.add(next);
+                }
+            }
+        }
+
+        return visited.stream().mapToInt(Integer::intValue).sum();
+    }
+
     public static void main(String[] args) {
-        var path = Path.of("input.txt");
+        var path = Path.of("test.txt");
         var lines = new ArrayList<String>();
         try (var ls = Files.lines(path)) {
             ls.forEach(line -> {
@@ -136,6 +161,6 @@ public class Main {
             e.printStackTrace();
         }
 
-        System.out.println(solve_1(lines));
+        System.out.println(solve_2(lines));
     }
 }
